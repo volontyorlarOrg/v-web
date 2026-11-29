@@ -8,9 +8,17 @@ import { GlyphMark, HeartMark } from "@/components/marketing/home/marks";
 import { VisitorBadge } from "@/components/marketing/home/visitor-badge";
 import type { Locale } from "@/i18n/routing";
 import { joinDestination, signupDestination } from "@/lib/content/cta";
-import { SAMPLE_JOINERS } from "@/lib/content/home";
+import type { Joiner } from "@/lib/content/home";
 
-export function HeroSection({ locale, volunteerTotal }: { locale: Locale; volunteerTotal: number }) {
+export function HeroSection({
+  locale,
+  volunteerTotal,
+  faces,
+}: {
+  locale: Locale;
+  volunteerTotal: number;
+  faces: readonly Joiner[];
+}) {
   const t = useTranslations("home.hero");
   const signup = signupDestination(locale) ?? joinDestination();
 
@@ -46,7 +54,7 @@ export function HeroSection({ locale, volunteerTotal }: { locale: Locale; volunt
           <LiveCount
             initial={volunteerTotal}
             locale={locale}
-            joiners={SAMPLE_JOINERS}
+            joiners={faces}
             labels={{ count: t("countLabel"), idle: t("liveIdle"), joined: t("liveJoined") }}
           />
         </div>

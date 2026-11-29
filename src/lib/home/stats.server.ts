@@ -4,7 +4,7 @@ import { LIVE_COUNT_FALLBACK } from "@/lib/content/home";
 
 export const STATS_REVALIDATE_SECONDS = 60;
 
-function apiOrigin(): string | null {
+export function apiOrigin(): string | null {
   const value = process.env.VOLONTYORLAR_API_URL?.trim();
   if (!value) return null;
   try {

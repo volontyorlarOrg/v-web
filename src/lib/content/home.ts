@@ -1,21 +1,48 @@
-import { FOUNDERS } from "@/lib/content/org";
-
 export const LIVE_COUNT_FALLBACK = 3940;
 
 export const LIVE_COUNT_REFRESH_MS = 30_000;
 
 export type JoinerTone = "blue" | "orange" | "slate" | "sky" | "amber" | "lime";
 
-export const SAMPLE_JOINERS: ReadonlyArray<{ initials: string; tone: JoinerTone }> = [
-  { initials: "MK", tone: "blue" },
-  { initials: "JR", tone: "orange" },
-  { initials: "DS", tone: "slate" },
-  { initials: "AU", tone: "sky" },
-  { initials: "NB", tone: "amber" },
-  { initials: "SH", tone: "lime" },
-  { initials: "OT", tone: "blue" },
-  { initials: "ZR", tone: "orange" },
+export type Joiner = { key: string; initials: string; tone: JoinerTone; avatarUrl: string | null };
+
+const JOINER_TONES: readonly JoinerTone[] = ["blue", "orange", "slate", "sky", "amber", "lime"];
+
+const sampleJoiner = (initials: string, tone: JoinerTone): Joiner => ({
+  key: `sample-${initials}`,
+  initials,
+  tone,
+  avatarUrl: null,
+});
+
+export const SAMPLE_JOINERS: readonly Joiner[] = [
+  sampleJoiner("MK", "blue"),
+  sampleJoiner("JR", "orange"),
+  sampleJoiner("DS", "slate"),
+  sampleJoiner("AU", "sky"),
+  sampleJoiner("NB", "amber"),
+  sampleJoiner("SH", "lime"),
+  sampleJoiner("OT", "blue"),
+  sampleJoiner("ZR", "orange"),
 ];
+
+export const HERO_FACES_MIN = 3;
+
+export type LeaderSummary = { displayName: string; username: string; avatarUrl: string | null };
+
+export function heroFaces(leaders: readonly LeaderSummary[]): readonly Joiner[] {
+  if (leaders.length < HERO_FACES_MIN) return SAMPLE_JOINERS;
+  const ordered = [
+    ...leaders.filter((leader) => leader.avatarUrl),
+    ...leaders.filter((leader) => !leader.avatarUrl),
+  ];
+  return ordered.map((leader, index) => ({
+    key: leader.username,
+    initials: initialsOf(leader.displayName),
+    tone: JOINER_TONES[index % JOINER_TONES.length],
+    avatarUrl: leader.avatarUrl,
+  }));
+}
 
 export type PartnerLogo = {
   id: "youth-affairs-agency" | "chilonzor-district" | "youth-volunteer-club" | "youth-run-club" | "youth-for-good";
@@ -154,16 +181,25 @@ export const LEVEL_STEPS: readonly LevelStep[] = [
   { id: "leader", hours: 250, look: "navy", tilt: -1.4 },
 ];
 
-const founder = (id: (typeof FOUNDERS)[number]["id"]) =>
-  FOUNDERS.find((person) => person.id === id)?.name ?? id;
+export type PodiumPlace = LeaderSummary & { place: 1 | 2 | 3; xp: number };
 
-export type PodiumPlace = { place: 1 | 2 | 3; name: string; xp: number };
+const isPodiumPlace = (rank: number): rank is PodiumPlace["place"] => rank === 1 || rank === 2 || rank === 3;
 
-export const SAMPLE_PODIUM: readonly PodiumPlace[] = [
-  { place: 1, name: founder("abdulaziz"), xp: 220 },
-  { place: 2, name: founder("arslon"), xp: 200 },
-  { place: 3, name: "Parizoda Abdurakhimova", xp: 200 },
-];
+export function podiumOf(leaders: readonly (LeaderSummary & { rank: number; xp: number })[]): readonly PodiumPlace[] {
+  return leaders.flatMap((leader) =>
+    isPodiumPlace(leader.rank)
+      ? [
+          {
+            place: leader.rank,
+            displayName: leader.displayName,
+            username: leader.username,
+            avatarUrl: leader.avatarUrl,
+            xp: leader.xp,
+          },
+        ]
+      : [],
+  );
+}
 
 export type TeamPhoto = {
   id: "youth-volunteer-club" | "fintech-forum" | "youth-run-club" | "concert-crew" | "concert-tickets" | "school-team" | "charity-drive" | "flag-hall";
@@ -227,10 +263,11 @@ export function checkUsername(value: string): UsernameCheck {
 
 export function initialsOf(name: string): string {
   return name
+    .normalize("NFKC")
     .split(/\s+/)
+    .map((word) => (/\p{L}/u.exec(word) ?? /\p{N}/u.exec(word))?.[0] ?? "")
     .filter(Boolean)
-    .map((word) => word[0])
-    .join("")
     .slice(0, 2)
+    .join("")
     .toUpperCase();
 }

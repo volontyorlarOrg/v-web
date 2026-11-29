@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { useTranslations } from "next-intl";
 import type { CSSProperties } from "react";
 
@@ -6,7 +7,7 @@ import { ActionLink } from "@/components/marketing/action-link";
 import { GlyphMark, HeartMark } from "@/components/marketing/home/marks";
 import type { Locale } from "@/i18n/routing";
 import { leaderboardDestination, type Destination } from "@/lib/content/cta";
-import { initialsOf, LEVEL_STEPS, SAMPLE_PODIUM, type LevelStep, type PodiumPlace } from "@/lib/content/home";
+import { initialsOf, LEVEL_STEPS, type LevelStep, type PodiumPlace } from "@/lib/content/home";
 import { navHref } from "@/lib/routing/routes";
 import { cn } from "@/lib/utils";
 
@@ -50,7 +51,7 @@ const PODIUM_LOOK: Record<PodiumPlace["place"], { delay: number; avatar: string;
   },
 };
 
-export function LevelsSection({ locale }: { locale: Locale }) {
+export function LevelsSection({ locale, podium }: { locale: Locale; podium: readonly PodiumPlace[] }) {
   const t = useTranslations("home.levels");
   const leaderboard: Destination = leaderboardDestination(locale) ?? {
     href: navHref("volunteering"),
@@ -171,47 +172,73 @@ export function LevelsSection({ locale }: { locale: Locale }) {
             </ActionLink>
           </div>
 
-          <ol
-            aria-label={t("rating.podiumLabel")}
-            className="flex origin-bottom items-end justify-end gap-3.5 max-[980px]:-mt-16 max-[980px]:scale-[0.7] max-[980px]:justify-center"
-          >
-            {PODIUM_ORDER.map((place) => {
-              const person = SAMPLE_PODIUM.find((entry) => entry.place === place);
-              if (!person) return null;
-              const look = PODIUM_LOOK[place];
-              return (
-                <li
-                  key={place}
-                  className="flex w-[180px] flex-none flex-col items-center min-[1200px]:w-[200px]"
-                  style={{ "--i": look.delay } as CSSProperties}
-                >
-                  <div className="podium-who flex flex-col items-center text-center">
-                    <span
-                      aria-hidden="true"
-                      className={cn("flex items-center justify-center rounded-full font-extrabold", look.size, look.avatar, look.ring)}
-                    >
-                      {initialsOf(person.name)}
-                    </span>
-                    <p className="mt-3.5 mb-0 text-base font-bold whitespace-nowrap">{person.name}</p>
-                    <p className="mt-1 mb-0 text-sm font-bold text-blue-ink">{person.xp} XP</p>
-                  </div>
-                  <div
-                    className={cn(
-                      "podium-block relative mt-[18px] flex w-full justify-center overflow-hidden rounded-t-[14px]",
-                      look.block,
-                      look.height,
-                    )}
+          {podium.length > 0 ? (
+            <ol
+              aria-label={t("rating.podiumLabel")}
+              className="flex origin-bottom items-end justify-end gap-3.5 max-[980px]:-mt-16 max-[980px]:scale-[0.7] max-[980px]:justify-center"
+            >
+              {PODIUM_ORDER.map((place) => {
+                const person = podium.find((entry) => entry.place === place);
+                if (!person) return null;
+                const look = PODIUM_LOOK[place];
+                return (
+                  <li
+                    key={place}
+                    className="flex w-[180px] flex-none flex-col items-center min-[1200px]:w-[200px]"
+                    style={{ "--i": look.delay } as CSSProperties}
                   >
-                    <span aria-hidden="true" className="lenta-h lenta-h-slim absolute inset-x-0 top-0 h-[22px]" />
-                    <span className={cn("mt-[38px] leading-none font-extrabold tracking-[-0.04em]", look.number)}>
-                      <span className="sr-only">{t("rating.place", { place })}: </span>
-                      {place}
-                    </span>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
+                    <a
+                      href={`/${person.username}`}
+                      data-testid="podium-profile"
+                      className="podium-who group flex max-w-full flex-col items-center rounded-xl px-1 text-center"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          "flex items-center justify-center overflow-hidden rounded-full font-extrabold",
+                          look.size,
+                          look.avatar,
+                          look.ring,
+                        )}
+                      >
+                        {person.avatarUrl ? (
+                          <Image
+                            src={person.avatarUrl}
+                            alt=""
+                            width={176}
+                            height={176}
+                            unoptimized
+                            loading="eager"
+                            referrerPolicy="no-referrer"
+                            className="size-full object-cover"
+                          />
+                        ) : (
+                          initialsOf(person.displayName)
+                        )}
+                      </span>
+                      <span className="mt-3.5 block max-w-full truncate text-base font-bold group-hover:underline">
+                        {person.displayName}
+                      </span>
+                      <span className="mt-1 block text-sm font-bold text-blue-ink">{person.xp} XP</span>
+                    </a>
+                    <div
+                      className={cn(
+                        "podium-block relative mt-[18px] flex w-full justify-center overflow-hidden rounded-t-[14px]",
+                        look.block,
+                        look.height,
+                      )}
+                    >
+                      <span aria-hidden="true" className="lenta-h lenta-h-slim absolute inset-x-0 top-0 h-[22px]" />
+                      <span className={cn("mt-[38px] leading-none font-extrabold tracking-[-0.04em]", look.number)}>
+                        <span className="sr-only">{t("rating.place", { place })}: </span>
+                        {place}
+                      </span>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          ) : null}
         </div>
       </div>
     </section>
