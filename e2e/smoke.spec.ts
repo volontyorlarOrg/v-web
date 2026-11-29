@@ -500,11 +500,17 @@ test.describe("the home page", () => {
     await expect(questions.nth(2)).toHaveAttribute("open", "");
   });
 
-  test("puts Abdulaziz first on the sample podium", async ({ page }) => {
+  test("shows the backend's top three and opens each profile at /<username>", async ({ page }) => {
     await page.goto("/en");
     const podium = page.getByRole("list", { name: "Top three on the leaderboard" });
-    await expect(podium.getByText("Abdulaziz Yusupaliev")).toBeVisible();
-    await expect(podium.locator("li").nth(1)).toContainText("Abdulaziz Yusupaliev");
+    await expect(podium.locator("li")).toHaveCount(3);
+    await expect(podium.locator("li").nth(1)).toContainText("Aziza Karimova");
+    await expect(podium).not.toContainText("Sardor Aliyev");
+    const first = podium.getByRole("link", { name: /Aziza Karimova/ });
+    await expect(first).toHaveAttribute("href", "/aziza_uz");
+    await first.click();
+    await expect(page).toHaveURL(/\/aziza_uz$/);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Aziza");
   });
 
   test("keeps every section visible with reduced motion", async ({ page }) => {

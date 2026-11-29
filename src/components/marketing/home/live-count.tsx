@@ -1,9 +1,10 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
 import type { Locale } from "@/i18n/routing";
-import { LIVE_COUNT_REFRESH_MS, type JoinerTone } from "@/lib/content/home";
+import { LIVE_COUNT_REFRESH_MS, type Joiner, type JoinerTone } from "@/lib/content/home";
 import { formatCount } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -24,7 +25,7 @@ export function LiveCount({
 }: {
   initial: number;
   locale: Locale;
-  joiners: ReadonlyArray<{ initials: string; tone: JoinerTone }>;
+  joiners: readonly Joiner[];
   labels: { count: string; idle: string; joined: string };
 }) {
   const [count, setCount] = useState(initial);
@@ -62,14 +63,27 @@ export function LiveCount({
       <div aria-hidden="true" className="flex pl-2.5">
         {shown.map((joiner, slot) => (
           <span
-            key={slot === 0 ? `new-${joined}` : `${joiner.initials}-${slot}`}
+            key={slot === 0 ? `new-${joined}` : `${joiner.key}-${slot}`}
             className={cn(
-              "-ml-2.5 inline-flex size-[46px] items-center justify-center rounded-full border-[3px] border-navy-850 text-[15px] font-extrabold",
+              "-ml-2.5 inline-flex size-[46px] items-center justify-center overflow-hidden rounded-full border-[3px] border-navy-850 text-[15px] font-extrabold",
               TONE[joiner.tone],
               slot === 0 && joined > 0 && "joiner-in",
             )}
           >
-            {joiner.initials}
+            {joiner.avatarUrl ? (
+              <Image
+                src={joiner.avatarUrl}
+                alt=""
+                width={80}
+                height={80}
+                unoptimized
+                loading="eager"
+                referrerPolicy="no-referrer"
+                className="size-full object-cover"
+              />
+            ) : (
+              joiner.initials
+            )}
           </span>
         ))}
       </div>

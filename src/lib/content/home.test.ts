@@ -2,15 +2,16 @@ import { describe, expect, it } from "vitest";
 
 import {
   checkUsername,
+  heroFaces,
   initialsOf,
   LEVEL_STEPS,
   normaliseUsername,
   PARTNER_LOGOS,
+  podiumOf,
+  SAMPLE_JOINERS,
   SAMPLE_OPPORTUNITIES,
-  SAMPLE_PODIUM,
   TEAM_ROWS,
 } from "@/lib/content/home";
-import { FOUNDERS } from "@/lib/content/org";
 
 describe("username check on the landing page", () => {
   it("follows the backend rule of 5 to 32 lowercase letters, digits or underscores", () => {
@@ -29,20 +30,52 @@ describe("username check on the landing page", () => {
   });
 });
 
-describe("sample podium", () => {
-  it("keeps Abdulaziz first and the two founders on top", () => {
-    const [first, second, third] = [...SAMPLE_PODIUM].sort((a, b) => a.place - b.place);
-    const name = (id: string) => FOUNDERS.find((founder) => founder.id === id)?.name;
-    expect(first.name).toBe(name("abdulaziz"));
-    expect(second.name).toBe(name("arslon"));
-    expect(third.name).toBe("Parizoda Abdurakhimova");
-    expect(first.xp).toBeGreaterThanOrEqual(second.xp);
-    expect(second.xp).toBeGreaterThanOrEqual(third.xp);
+const leader = (username: string, xp: number, avatarUrl: string | null = null) => ({
+  displayName: `${username[0].toUpperCase()}${username.slice(1)} Volunteer`,
+  username,
+  avatarUrl,
+  xp,
+});
+
+describe("podium", () => {
+  it("puts the backend's first three in place order and nobody else", () => {
+    const podium = podiumOf([leader("aziza", 420), leader("bekzod", 310), leader("dilnoza", 250), leader("sardor", 180)]);
+    expect(podium.map((entry) => [entry.place, entry.username, entry.xp])).toEqual([
+      [1, "aziza", 420],
+      [2, "bekzod", 310],
+      [3, "dilnoza", 250],
+    ]);
   });
 
-  it("draws two-letter initials", () => {
+  it("stays empty without live data instead of showing invented people", () => {
+    expect(podiumOf([])).toEqual([]);
+  });
+
+  it("draws initials from letters, even in styled Unicode names", () => {
     expect(initialsOf("Abdulaziz Yusupaliev")).toBe("AY");
     expect(initialsOf("Parizoda")).toBe("P");
+    expect(initialsOf("⋆𝑁𝑖𝑔𝑖𝑛𝑎")).toBe("N");
+    expect(initialsOf("🙂 Aziza")).toBe("A");
+  });
+});
+
+describe("hero faces", () => {
+  it("shows real volunteers, photos first", () => {
+    const faces = heroFaces([
+      leader("aziza", 420),
+      leader("bekzod", 310, "https://cdn.example/b.webp"),
+      leader("dilnoza", 250),
+    ]);
+    expect(faces.map((face) => [face.key, face.avatarUrl])).toEqual([
+      ["bekzod", "https://cdn.example/b.webp"],
+      ["aziza", null],
+      ["dilnoza", null],
+    ]);
+    expect(faces[1].initials).toBe("AV");
+  });
+
+  it("keeps the sample initials until three real volunteers are listed", () => {
+    expect(heroFaces([leader("aziza", 420), leader("bekzod", 310)])).toBe(SAMPLE_JOINERS);
   });
 });
 

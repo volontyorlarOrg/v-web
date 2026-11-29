@@ -89,7 +89,21 @@ const reserved = {
   rewards: [],
 };
 
+const leaderboard = {
+  items: [
+    { rank: 1, displayName: "Aziza Karimova", username: "aziza_uz", avatarUrl: null, xp: 420 },
+    { rank: 2, displayName: "Bekzod Toshev", username: "bekzod_t", avatarUrl: null, xp: 310 },
+    { rank: 3, displayName: "Dilnoza Rahimova", username: "dilnoza_r", avatarUrl: null, xp: 250 },
+    { rank: 4, displayName: "Sardor Aliyev", username: "sardor_a", avatarUrl: null, xp: 180 },
+  ],
+};
+
 createServer((request, response) => {
+  if (request.url === "/public/leaderboard") {
+    response.writeHead(200, { "Content-Type": "application/json" });
+    response.end(JSON.stringify(leaderboard));
+    return;
+  }
   if (request.url === "/public/stats") {
     response.writeHead(200, { "Content-Type": "application/json" });
     response.end(JSON.stringify({ volunteerTotal: 4012 }));

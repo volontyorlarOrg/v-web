@@ -11,6 +11,8 @@ import { PortfolioSection } from "@/components/marketing/home/portfolio-section"
 import { TeamSection } from "@/components/marketing/home/team-section";
 import { JsonLd } from "@/components/marketing/json-ld";
 import type { Locale } from "@/i18n/routing";
+import { heroFaces, podiumOf } from "@/lib/content/home";
+import { fetchLeaders } from "@/lib/home/leaderboard.server";
 import { volunteerTotalOrFallback } from "@/lib/home/stats.server";
 import { organizationJsonLd, webSiteJsonLd } from "@/lib/seo/json-ld";
 import { buildPageMetadata } from "@/lib/seo/metadata";
@@ -32,8 +34,9 @@ export async function generateMetadata({
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const [volunteerTotal, t, common] = await Promise.all([
+  const [volunteerTotal, leaders, t, common] = await Promise.all([
     volunteerTotalOrFallback(),
+    fetchLeaders(),
     getTranslations({ locale, namespace: "home" }),
     getTranslations({ locale, namespace: "common" }),
   ]);
@@ -58,11 +61,11 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           description: t("metaDescription"),
         })}
       />
-      <HeroSection locale={locale as Locale} volunteerTotal={volunteerTotal} />
+      <HeroSection locale={locale as Locale} volunteerTotal={volunteerTotal} faces={heroFaces(leaders)} />
       <PartnersStrip />
       <OpportunitiesSection locale={locale as Locale} />
       <PortfolioSection locale={locale as Locale} />
-      <LevelsSection locale={locale as Locale} />
+      <LevelsSection locale={locale as Locale} podium={podiumOf(leaders)} />
       <OrganisationsSection />
       <TeamSection locale={locale as Locale} />
       <FaqSection />
