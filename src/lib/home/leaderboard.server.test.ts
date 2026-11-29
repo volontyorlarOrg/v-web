@@ -26,18 +26,32 @@ describe("public leaderboard", () => {
     ["a reserved username", { username: "about" }],
     ["a username with a slash", { username: "aziza/../admin" }],
     ["an uppercase username", { username: "Aziza_uz" }],
-    ["an http photo", { avatarUrl: "http://cdn.example/a.webp" }],
-    ["a script photo", { avatarUrl: "javascript:alert(1)" }],
-    ["a photo with credentials", { avatarUrl: "https://user:pass@cdn.example/a.webp" }],
-    ["a blank name", { displayName: "   " }],
-    ["an overlong name", { displayName: "a".repeat(81) }],
     ["a fractional XP", { xp: 1.5 }],
     ["a zero rank", { rank: 0 }],
   ])("drops an entry with %s", (_label, change) => {
     expect(readLeaders({ items: [{ ...aziza, ...change }] })).toEqual([]);
   });
 
-  it("orders by rank, keeps at most ten and rejects a malformed body", () => {
+  it.each([
+    ["an http photo", "http://cdn.example/a.webp"],
+    ["a script photo", "javascript:alert(1)"],
+    ["a photo with credentials", "https://user:pass@cdn.example/a.webp"],
+    ["a missing photo", undefined],
+  ])("keeps the volunteer but shows initials for %s", (_label, avatarUrl) => {
+    expect(readLeaders({ items: [{ ...aziza, avatarUrl }] })?.[0]).toMatchObject({
+      username: "aziza_uz",
+      avatarUrl: null,
+    });
+  });
+
+  it("falls back to the username for a blank name and shortens an overlong one", () => {
+    expect(readLeaders({ items: [{ ...aziza, displayName: "   " }] })?.[0].displayName).toBe("aziza_uz");
+    const long = readLeaders({ items: [{ ...aziza, displayName: "𝑁".repeat(120) }] })?.[0].displayName ?? "";
+    expect(Array.from(long)).toHaveLength(80);
+    expect(long.endsWith("…")).toBe(true);
+  });
+
+  it("orders by rank before keeping ten, so the top places are never cut", () => {
     const items = Array.from({ length: 12 }, (_, index) => ({
       ...aziza,
       rank: 12 - index,
@@ -45,7 +59,7 @@ describe("public leaderboard", () => {
     }));
     const leaders = readLeaders({ items });
     expect(leaders).toHaveLength(10);
-    expect(leaders?.[0].rank).toBe(3);
+    expect(leaders?.map((leader) => leader.rank)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     expect(readLeaders({ items: "nope" })).toBeNull();
     expect(readLeaders(null)).toBeNull();
   });

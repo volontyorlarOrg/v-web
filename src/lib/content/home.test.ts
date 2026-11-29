@@ -30,7 +30,8 @@ describe("username check on the landing page", () => {
   });
 });
 
-const leader = (username: string, xp: number, avatarUrl: string | null = null) => ({
+const leader = (username: string, xp: number, avatarUrl: string | null = null, rank = 1) => ({
+  rank,
   displayName: `${username[0].toUpperCase()}${username.slice(1)} Volunteer`,
   username,
   avatarUrl,
@@ -38,12 +39,25 @@ const leader = (username: string, xp: number, avatarUrl: string | null = null) =
 });
 
 describe("podium", () => {
-  it("puts the backend's first three in place order and nobody else", () => {
-    const podium = podiumOf([leader("aziza", 420), leader("bekzod", 310), leader("dilnoza", 250), leader("sardor", 180)]);
+  it("places the backend's ranks one to three and nobody else", () => {
+    const podium = podiumOf([
+      leader("aziza", 420, null, 1),
+      leader("bekzod", 310, null, 2),
+      leader("dilnoza", 250, null, 3),
+      leader("sardor", 180, null, 4),
+    ]);
     expect(podium.map((entry) => [entry.place, entry.username, entry.xp])).toEqual([
       [1, "aziza", 420],
       [2, "bekzod", 310],
       [3, "dilnoza", 250],
+    ]);
+  });
+
+  it("never moves someone up a place when a rank is missing", () => {
+    const podium = podiumOf([leader("bekzod", 310, null, 2), leader("dilnoza", 250, null, 3), leader("sardor", 180, null, 4)]);
+    expect(podium.map((entry) => [entry.place, entry.username])).toEqual([
+      [2, "bekzod"],
+      [3, "dilnoza"],
     ]);
   });
 
@@ -56,6 +70,8 @@ describe("podium", () => {
     expect(initialsOf("Parizoda")).toBe("P");
     expect(initialsOf("⋆𝑁𝑖𝑔𝑖𝑛𝑎")).toBe("N");
     expect(initialsOf("🙂 Aziza")).toBe("A");
+    expect(initialsOf("2024Aziza Karimova")).toBe("AK");
+    expect(initialsOf("2024")).toBe("2");
   });
 });
 

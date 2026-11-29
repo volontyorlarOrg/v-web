@@ -183,14 +183,22 @@ export const LEVEL_STEPS: readonly LevelStep[] = [
 
 export type PodiumPlace = LeaderSummary & { place: 1 | 2 | 3; xp: number };
 
-export function podiumOf(leaders: readonly (LeaderSummary & { xp: number })[]): readonly PodiumPlace[] {
-  return leaders.slice(0, 3).map((leader, index) => ({
-    place: (index + 1) as PodiumPlace["place"],
-    displayName: leader.displayName,
-    username: leader.username,
-    avatarUrl: leader.avatarUrl,
-    xp: leader.xp,
-  }));
+const isPodiumPlace = (rank: number): rank is PodiumPlace["place"] => rank === 1 || rank === 2 || rank === 3;
+
+export function podiumOf(leaders: readonly (LeaderSummary & { rank: number; xp: number })[]): readonly PodiumPlace[] {
+  return leaders.flatMap((leader) =>
+    isPodiumPlace(leader.rank)
+      ? [
+          {
+            place: leader.rank,
+            displayName: leader.displayName,
+            username: leader.username,
+            avatarUrl: leader.avatarUrl,
+            xp: leader.xp,
+          },
+        ]
+      : [],
+  );
 }
 
 export type TeamPhoto = {
@@ -257,7 +265,7 @@ export function initialsOf(name: string): string {
   return name
     .normalize("NFKC")
     .split(/\s+/)
-    .map((word) => /[\p{L}\p{N}]/u.exec(word)?.[0] ?? "")
+    .map((word) => (/\p{L}/u.exec(word) ?? /\p{N}/u.exec(word))?.[0] ?? "")
     .filter(Boolean)
     .slice(0, 2)
     .join("")

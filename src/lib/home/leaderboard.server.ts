@@ -16,30 +16,39 @@ export type PublicLeader = {
   xp: number;
 };
 
-function readAvatarUrl(value: unknown): string | null | undefined {
-  if (value === null) return null;
-  if (typeof value !== "string") return undefined;
+function readAvatarUrl(value: unknown): string | null {
+  if (typeof value !== "string") return null;
   try {
     const url = new URL(value);
-    return url.protocol === "https:" && !url.username && !url.password ? url.toString() : undefined;
+    return url.protocol === "https:" && !url.username && !url.password ? url.toString() : null;
   } catch {
-    return undefined;
+    return null;
   }
+}
+
+function readDisplayName(value: unknown, username: string): string {
+  const name = typeof value === "string" ? value.trim() : "";
+  if (!name) return username;
+  const characters = Array.from(name);
+  return characters.length > DISPLAY_NAME_MAX_LENGTH
+    ? `${characters.slice(0, DISPLAY_NAME_MAX_LENGTH - 1).join("").trimEnd()}…`
+    : name;
 }
 
 function readLeader(value: unknown): PublicLeader | null {
   if (!value || typeof value !== "object") return null;
   const item = value as Record<string, unknown>;
-  const { rank, displayName, username, xp } = item;
-  const avatarUrl = readAvatarUrl(item.avatarUrl);
+  const { rank, username, xp } = item;
   if (typeof rank !== "number" || !Number.isSafeInteger(rank) || rank < 1) return null;
   if (typeof xp !== "number" || !Number.isSafeInteger(xp)) return null;
   if (typeof username !== "string" || rootPublicUsername(`/${username}`) !== username) return null;
-  if (typeof displayName !== "string") return null;
-  const name = displayName.trim();
-  if (!name || name.length > DISPLAY_NAME_MAX_LENGTH) return null;
-  if (avatarUrl === undefined) return null;
-  return { rank, displayName: name, username, avatarUrl, xp };
+  return {
+    rank,
+    displayName: readDisplayName(item.displayName, username),
+    username,
+    avatarUrl: readAvatarUrl(item.avatarUrl),
+    xp,
+  };
 }
 
 export function readLeaders(body: unknown): PublicLeader[] | null {
@@ -47,10 +56,10 @@ export function readLeaders(body: unknown): PublicLeader[] | null {
   const items = (body as { items?: unknown }).items;
   if (!Array.isArray(items)) return null;
   return items
-    .slice(0, LEADERBOARD_MAX_ITEMS)
     .map(readLeader)
     .filter((leader): leader is PublicLeader => leader !== null)
-    .sort((a, b) => a.rank - b.rank);
+    .sort((a, b) => a.rank - b.rank)
+    .slice(0, LEADERBOARD_MAX_ITEMS);
 }
 
 export async function fetchLeaders(): Promise<PublicLeader[]> {
