@@ -35,11 +35,11 @@ export function FaqSection() {
       <div className="mx-auto mt-12 max-w-[860px] px-5">
         {FAQ_IDS.map((id, index) => (
           <details key={id} className="faq-item" open={index === 0}>
-            <summary className="flex items-center justify-between gap-6 py-6 text-xl font-bold tracking-[-0.01em] transition-colors hover:text-blue-600">
+            <summary className="flex items-center justify-between gap-6 py-6 text-[17px] font-bold tracking-[-0.01em] min-[981px]:text-xl transition-colors hover:text-blue-600">
               <span>{t(`items.${id}.question`)}</span>
               <span aria-hidden="true" className="faq-toggle" />
             </summary>
-            <p className="m-0 pr-16 pb-[26px] text-[17px] leading-[1.6] text-fog-600 max-[600px]:pr-2">
+            <p className="m-0 pb-[26px] text-base leading-[1.6] text-fog-600 min-[981px]:pr-16 min-[981px]:text-[17px]">
               {t(`items.${id}.answer`)}
             </p>
           </details>

@@ -22,7 +22,7 @@ export function OrganisationsSection({ showHeading = true }: { showHeading?: boo
       aria-label={showHeading ? undefined : t("title")}
       className="navy-ground-up focus-sky scroll-mt-4 overflow-hidden px-5 py-20 text-knockout min-[981px]:px-[132px] min-[981px]:py-[120px]"
     >
-      <div className="mx-auto grid max-w-[1176px] grid-cols-1 items-center gap-20 min-[981px]:grid-cols-[1fr_600px]">
+      <div className="mx-auto grid max-w-[1176px] grid-cols-1 items-center gap-12 min-[981px]:grid-cols-[1fr_600px] min-[981px]:gap-20 [&>*]:min-w-0">
         <div>
           {showHeading ? (
             <>
