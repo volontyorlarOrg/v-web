@@ -18,6 +18,7 @@ export type OpportunityCardData = {
   dateLabel: string;
   place: string;
   peopleLabel: string;
+  applicants: number;
   cover: { src: string; width: number; height: number } | null;
   tint: OpportunityCardTint;
   href: string;
@@ -39,6 +40,28 @@ const TINT: Record<OpportunityCardTint, string> = {
   sand: "bg-tint-sand",
 };
 
+const DOT_TONES = ["bg-fog-150", "bg-fog-350", "bg-fog-400"] as const;
+
+export function PeopleDots({ count, large = false }: { count: number; large?: boolean }) {
+  const shown = Math.max(0, Math.min(count, DOT_TONES.length));
+  if (!shown) return null;
+  return (
+    <span aria-hidden="true" className="flex">
+      {DOT_TONES.slice(0, shown).map((tone, index) => (
+        <span
+          key={tone}
+          className={cn(
+            "rounded-full shadow-[0_0_0_2px_var(--color-knockout)]",
+            large ? "size-7" : "size-[26px]",
+            index > 0 ? (large ? "-ml-[9px]" : "-ml-2") : null,
+            tone,
+          )}
+        />
+      ))}
+    </span>
+  );
+}
+
 export const CARD_TINTS: readonly OpportunityCardTint[] = ["blue", "violet", "sand"];
 
 export function OpportunityCard({
@@ -56,13 +79,13 @@ export function OpportunityCard({
     <article
       className={cn(
         "op-card relative flex h-full flex-col overflow-hidden rounded-[20px] border border-fog-200 bg-knockout",
-        card.finished ? "op-past" : "op-card-live",
+        card.finished ? null : "op-card-live",
       )}
     >
       <div
         className={cn(
-          "op-cover relative flex aspect-video items-center justify-center overflow-hidden",
-          card.finished ? "bg-fog-150" : TINT[card.tint],
+          "relative flex aspect-video items-center justify-center overflow-hidden",
+          TINT[card.tint],
         )}
       >
         {card.cover ? (
@@ -80,7 +103,7 @@ export function OpportunityCard({
         <span
           className={cn(
             "absolute top-3.5 left-3.5 inline-flex h-7 items-center rounded-full px-3 text-[13px] font-bold text-knockout",
-            card.finished ? "bg-fog-500" : card.kind === "volunteering" ? "bg-blue-600" : "bg-navy-900",
+            card.kind === "volunteering" ? "bg-blue-600" : "bg-navy-900",
           )}
         >
           {card.kindLabel}
@@ -123,11 +146,7 @@ export function OpportunityCard({
           ) : null}
         </ul>
         <div className="mt-auto flex items-center gap-2.5 pt-5">
-          <span aria-hidden="true" className="flex">
-            <span className="size-[26px] rounded-full bg-fog-150 shadow-[0_0_0_2px_var(--color-knockout)]" />
-            <span className="-ml-2 size-[26px] rounded-full bg-fog-350 shadow-[0_0_0_2px_var(--color-knockout)]" />
-            <span className="-ml-2 size-[26px] rounded-full bg-fog-400 shadow-[0_0_0_2px_var(--color-knockout)]" />
-          </span>
+          <PeopleDots count={card.applicants} />
           <span className="text-sm font-semibold text-fog-700">{card.peopleLabel}</span>
         </div>
         {card.finished ? (

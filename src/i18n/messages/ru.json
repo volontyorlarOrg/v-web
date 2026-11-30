@@ -104,7 +104,8 @@
       "copied": "Ссылка скопирована",
       "all": "Смотреть все возможности",
       "finished": "Завершено",
-      "xpPerHour": "{value} XP/ч"
+      "xpPerHour": "{value} XP/ч",
+      "xpUpTo": "до {value} XP"
     },
     "portfolio": {
       "title": "Ваше волонтёрское портфолио",
@@ -670,6 +671,10 @@
     "reviewNote": "Организатор рассматривает каждую заявку.",
     "similar": "Другие возможности",
     "seeAll": "Смотреть все",
-    "metaTitle": "{title} — Volontyorlar"
+    "metaTitle": "{title} — Volontyorlar",
+    "capacity": "Нужно волонтёров",
+    "capacityCompetition": "Нужно участников",
+    "spotsOf": "Осталось {spots} из {capacity} мест",
+    "instantNote": "Сразу: вы приняты, как только подали заявку"
   }
 }

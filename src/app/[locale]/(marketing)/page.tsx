@@ -18,7 +18,7 @@ import { volunteerTotalOrFallback } from "@/lib/home/stats.server";
 import { organizationJsonLd, webSiteJsonLd } from "@/lib/seo/json-ld";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 
-export const revalidate = 60;
+export const revalidate = 15;
 
 export async function generateMetadata({
   params,

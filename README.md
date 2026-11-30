@@ -69,9 +69,10 @@ environment you export yourself.
 Plus `/robots.txt`, `/sitemap.xml`, `/manifest.webmanifest`, and the API
 routes under `/api/blog/*` and `/api/home/stats`.
 
-The home page reads the volunteer total (`/public/stats`), the top ten
-(`/public/leaderboard`) and its opportunity cards (`/public/opportunities`)
-from the backend, each cached 60 s. The opportunity pages, the blog and public
+The home page reads the volunteer total (`/public/stats`) and the top ten
+(`/public/leaderboard`), each cached 60 s, and its opportunity cards
+(`/public/opportunities`), cached 15 s so new vacancies and applicant counts
+show within seconds. The opportunity pages, the blog and public
 profiles read the backend server-side too; everything else is static. The
 sitemap lists every published opportunity from `/public/opportunity-sitemap`.
 

@@ -47,7 +47,7 @@ export async function opportunityCards(
   return items.map((item, index) => {
     const xpLabel = item.xp
       ? item.xp.min === item.xp.max
-        ? t("xp", { value: formatCount(item.xp.max, locale) })
+        ? t(item.kind === "volunteering" ? "xpUpTo" : "xp", { value: formatCount(item.xp.max, locale) })
         : t("xpRange", { min: formatCount(item.xp.min, locale), max: formatCount(item.xp.max, locale) })
       : item.xpPerHour
         ? t("xpPerHour", { value: item.xpPerHour })
@@ -68,6 +68,7 @@ export async function opportunityCards(
       dateLabel: dateRangeLabel(item.startsAt, item.endsAt, locale),
       place,
       peopleLabel: t("applications", { count: item.applicantCount }),
+      applicants: item.applicantCount,
       cover: item.imageUrl ? { src: item.imageUrl, width: 1600, height: 900 } : null,
       tint: CARD_TINTS[index % CARD_TINTS.length] ?? "blue",
       href: opportunityPath(item.slug),
@@ -89,11 +90,12 @@ export async function snapshotCards(locale: Locale): Promise<OpportunityCardData
     hoursLabel: item.hours === null ? null : t("hours", { count: item.hours }),
     xpLabel:
       item.xp.min === item.xp.max
-        ? t("xp", { value: formatCount(item.xp.max, locale) })
+        ? t(item.kind === "volunteering" ? "xpUpTo" : "xp", { value: formatCount(item.xp.max, locale) })
         : t("xpRange", { min: formatCount(item.xp.min, locale), max: formatCount(item.xp.max, locale) }),
     dateLabel: dateRangeLabel(item.startsAt, item.endsAt, locale),
     place: item.place,
     peopleLabel: t("applications", { count: item.applications }),
+    applicants: item.applications,
     cover: item.cover,
     tint: item.tint,
     href: navHref("opportunities"),

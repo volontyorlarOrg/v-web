@@ -408,10 +408,6 @@
     z-index: 1;
   }
 
-  .op-past .op-cover {
-    filter: grayscale(1);
-  }
-
   @keyframes toast-in {
     from {
       opacity: 0;

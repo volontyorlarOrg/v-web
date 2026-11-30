@@ -8,6 +8,7 @@ import {
   House,
   ImageIcon,
   MapPin,
+  Users,
 } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -22,7 +23,7 @@ import {
   opportunityCards,
   opportunityUrl,
 } from "@/components/marketing/opportunities/cards.server";
-import { OpportunityCard } from "@/components/marketing/opportunities/opportunity-card";
+import { OpportunityCard, PeopleDots } from "@/components/marketing/opportunities/opportunity-card";
 import { RibbonBand } from "@/components/marketing/opportunities/ribbon-band";
 import { ShareAction } from "@/components/marketing/opportunities/share-action";
 import { Link } from "@/i18n/navigation";
@@ -129,7 +130,9 @@ export default async function OpportunityPage({ params }: PageProps<"/[locale]/o
     opportunity.hours === null ? null : cards("hours", { count: Math.round(opportunity.hours * 10) / 10 });
   const xp = opportunity.xp
     ? opportunity.xp.min === opportunity.xp.max
-      ? cards("xp", { value: formatCount(opportunity.xp.max, locale) })
+      ? cards(opportunity.kind === "volunteering" ? "xpUpTo" : "xp", {
+          value: formatCount(opportunity.xp.max, locale),
+        })
       : cards("xpRange", {
           min: formatCount(opportunity.xp.min, locale),
           max: formatCount(opportunity.xp.max, locale),
@@ -176,10 +179,7 @@ export default async function OpportunityPage({ params }: PageProps<"/[locale]/o
           <div className="mt-6 grid grid-cols-1 gap-y-7 [grid-template-areas:'head'_'side'_'body'] min-[981px]:grid-cols-[minmax(0,1fr)_384px] min-[981px]:gap-x-14 min-[981px]:gap-y-0 min-[981px]:[grid-template-areas:'head_side'_'body_side']">
             <div className="min-w-0 [grid-area:head]">
               <div
-                className={cn(
-                  "relative flex aspect-video items-center justify-center overflow-hidden rounded-[18px] min-[981px]:rounded-[24px]",
-                  opportunity.open ? "bg-tint-blue" : "bg-fog-150",
-                )}
+                className="relative flex aspect-video items-center justify-center overflow-hidden rounded-[18px] bg-tint-blue min-[981px]:rounded-[24px]"
               >
                 {opportunity.imageUrl ? (
                   <Image
@@ -189,7 +189,7 @@ export default async function OpportunityPage({ params }: PageProps<"/[locale]/o
                     height={900}
                     unoptimized
                     priority
-                    className={cn("size-full object-cover", opportunity.open ? null : "grayscale")}
+                    className="size-full object-cover"
                   />
                 ) : (
                   <ImageIcon aria-hidden="true" className="size-14 text-navy-900/26" strokeWidth={2} />
@@ -310,6 +310,17 @@ export default async function OpportunityPage({ params }: PageProps<"/[locale]/o
                       ) : null}
                     </Fact>
                   ) : null}
+                  {opportunity.capacity !== null ? (
+                    <Fact
+                      icon={<Users strokeWidth={2} />}
+                      label={opportunity.kind === "volunteering" ? t("capacity") : t("capacityCompetition")}
+                    >
+                      {t("spotsOf", {
+                        capacity: formatCount(opportunity.capacity, locale),
+                        spots: formatCount(opportunity.spotsRemaining ?? 0, locale),
+                      })}
+                    </Fact>
+                  ) : null}
                   <Fact icon={<House strokeWidth={2} />} label={t("format")}>
                     {t(`formats.${opportunity.format}`)}
                   </Fact>
@@ -318,11 +329,7 @@ export default async function OpportunityPage({ params }: PageProps<"/[locale]/o
                   </Fact>
                 </dl>
                 <div className="mt-6 flex items-center gap-2.5 border-t border-fog-200 pt-5">
-                  <span aria-hidden="true" className="flex">
-                    <span className="size-7 rounded-full bg-fog-150 shadow-[0_0_0_2px_var(--color-knockout)]" />
-                    <span className="-ml-[9px] size-7 rounded-full bg-fog-350 shadow-[0_0_0_2px_var(--color-knockout)]" />
-                    <span className="-ml-[9px] size-7 rounded-full bg-fog-400 shadow-[0_0_0_2px_var(--color-knockout)]" />
-                  </span>
+                  <PeopleDots count={opportunity.applicantCount} large />
                   <span className="text-sm font-semibold text-fog-700">
                     {cards("applications", { count: opportunity.applicantCount })}
                   </span>
@@ -351,8 +358,10 @@ export default async function OpportunityPage({ params }: PageProps<"/[locale]/o
                   ) : null}
                   <ShareAction url={url} title={opportunity.title} labels={{ share: t("share"), copied: t("copied") }} />
                 </div>
-                {opportunity.open ? (
-                  <p className="mt-4 mb-0 text-center text-[13px] leading-[1.5] text-fog-500">{t("reviewNote")}</p>
+                {opportunity.open && opportunity.acceptanceMode ? (
+                  <p className="mt-4 mb-0 text-center text-[13px] leading-[1.5] text-fog-500">
+                    {opportunity.acceptanceMode === "automatic" ? t("instantNote") : t("reviewNote")}
+                  </p>
                 ) : null}
               </div>
             </aside>

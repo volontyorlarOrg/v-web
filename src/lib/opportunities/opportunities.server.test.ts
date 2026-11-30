@@ -31,6 +31,9 @@ const summary = {
   xpPerHour: 10,
   applicantCount: 12,
   open: true,
+  capacity: 20,
+  spotsRemaining: 7,
+  acceptanceMode: "manual",
 };
 
 const detail = {
@@ -86,6 +89,15 @@ describe("public opportunities contract", () => {
     const item = readOpportunitySummary({ ...summary, xp: { min: 50, max: 10 }, applicantCount: -3 });
     expect(item?.xp).toBeNull();
     expect(item?.applicantCount).toBe(0);
+  });
+
+  it("reads places and acceptance mode, and reports unknown ones as missing", () => {
+    expect(readOpportunitySummary({ ...summary, capacity: null, spotsRemaining: null })).toMatchObject({
+      capacity: null,
+      spotsRemaining: null,
+    });
+    expect(readOpportunitySummary({ ...summary, spotsRemaining: -1 })?.spotsRemaining).toBe(0);
+    expect(readOpportunitySummary({ ...summary, acceptanceMode: "lottery" })?.acceptanceMode).toBeNull();
   });
 
   it("gives a competition no XP per hour", () => {

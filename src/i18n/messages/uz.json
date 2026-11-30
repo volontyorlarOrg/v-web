@@ -104,7 +104,8 @@
       "copied": "Havola nusxalandi",
       "all": "Barcha imkoniyatlarni koʻrish",
       "finished": "Yakunlangan",
-      "xpPerHour": "{value} XP/soat"
+      "xpPerHour": "{value} XP/soat",
+      "xpUpTo": "{value} XP gacha"
     },
     "portfolio": {
       "title": "Volontyorlik portfoliongiz",
@@ -670,6 +671,10 @@
     "reviewNote": "Tashkilotchi har bir arizani koʻrib chiqadi.",
     "similar": "Boshqa imkoniyatlar",
     "seeAll": "Barchasini koʻrish",
-    "metaTitle": "{title} — Volontyorlar"
+    "metaTitle": "{title} — Volontyorlar",
+    "capacity": "Kerakli volontyorlar",
+    "capacityCompetition": "Kerakli ishtirokchilar",
+    "spotsOf": "{capacity} ta joydan {spots} tasi qoldi",
+    "instantNote": "Darhol: ariza berishingiz bilan qabul qilinasiz"
   }
 }

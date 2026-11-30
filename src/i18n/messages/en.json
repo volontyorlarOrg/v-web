@@ -104,7 +104,8 @@
       "copied": "Link copied",
       "all": "See all opportunities",
       "finished": "Finished",
-      "xpPerHour": "{value} XP/h"
+      "xpPerHour": "{value} XP/h",
+      "xpUpTo": "up to {value} XP"
     },
     "portfolio": {
       "title": "Your volunteering portfolio",
@@ -670,6 +671,10 @@
     "reviewNote": "The organiser reviews every application.",
     "similar": "More opportunities",
     "seeAll": "See all",
-    "metaTitle": "{title} — Volontyorlar"
+    "metaTitle": "{title} — Volontyorlar",
+    "capacity": "Volunteers needed",
+    "capacityCompetition": "Participants needed",
+    "spotsOf": "{spots} of {capacity} spots left",
+    "instantNote": "Instant: you're in as soon as you apply"
   }
 }

@@ -4,7 +4,7 @@ import { cache } from "react";
 
 import { apiOrigin } from "@/lib/home/stats.server";
 
-export const OPPORTUNITIES_REVALIDATE_SECONDS = 60;
+export const OPPORTUNITIES_REVALIDATE_SECONDS = 15;
 export const OPPORTUNITY_PAGE_SIZE_MAX = 24;
 export const OPPORTUNITY_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const SLUG_MAX_LENGTH = 200;
@@ -35,6 +35,9 @@ export type OpportunitySummary = {
   xpPerHour: number | null;
   applicantCount: number;
   open: boolean;
+  capacity: number | null;
+  spotsRemaining: number | null;
+  acceptanceMode: "manual" | "automatic" | null;
 };
 
 export type ScheduleDay = { date: string; startTime: string; endTime: string };
@@ -135,6 +138,10 @@ export function readOpportunitySummary(value: unknown): OpportunitySummary | nul
     xpPerHour: kind === "volunteering" ? count(value.xpPerHour) : null,
     applicantCount: count(value.applicantCount) ?? 0,
     open: value.open === true,
+    capacity: count(value.capacity),
+    spotsRemaining: count(value.capacity) === null ? null : (count(value.spotsRemaining) ?? 0),
+    acceptanceMode:
+      value.acceptanceMode === "manual" || value.acceptanceMode === "automatic" ? value.acceptanceMode : null,
   };
 }
 

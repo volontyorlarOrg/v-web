@@ -572,6 +572,9 @@ test.describe("opportunities", () => {
     await expect(page.getByRole("heading", { name: "What you need" })).toBeVisible();
     await expect(page.getByText("Why do you want to help the park?")).toBeVisible();
     await expect(page.getByText("09:00–13:00 each day")).toBeVisible();
+    await expect(page.getByText("18 of 30 spots left")).toBeVisible();
+    await expect(page.getByText("The organiser reviews every application.")).toBeVisible();
+    await expect(page.getByText("up to 40 XP").first()).toBeVisible();
     await expect(page.getByRole("link", { name: "View on map" })).toHaveAttribute("href", /google\.com\/maps/);
     const types = await page
       .locator('script[type="application/ld+json"]')

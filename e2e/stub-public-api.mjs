@@ -118,6 +118,9 @@ function opportunity(slug, title, kind, open, extra = {}) {
     xpPerHour: kind === "volunteering" ? 10 : null,
     applicantCount: 12,
     open,
+    capacity: 30,
+    spotsRemaining: open ? 18 : 0,
+    acceptanceMode: "manual",
     ...extra,
   };
 }
