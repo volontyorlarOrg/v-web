@@ -240,11 +240,12 @@ export async function fetchOpportunities(query: OpportunityQuery): Promise<Oppor
   let total = 0;
   for (let page = 1; items.length < limit; page += 1) {
     const body = await getJson(opportunityListPath({ ...query, page, pageSize }));
+    if (body === null) break;
     const result = readOpportunityPage(body);
     if (!result) throw new OpportunityLoadError("unavailable");
     total = result.total;
     items.push(...result.items);
-    if (page * pageSize >= total || body === null || !result.items.length) break;
+    if (page * pageSize >= total || !result.items.length) break;
   }
   return { items: items.slice(0, limit), total };
 }
@@ -258,7 +259,7 @@ export async function fetchOpportunitiesOrNull(query: OpportunityQuery): Promise
 }
 
 export const fetchOpportunity = cache(async (slug: string): Promise<OpportunityDetail | null> => {
-  if (!isOpportunitySlug(slug)) return null;
+  if (!isOpportunitySlug(slug) || !apiOrigin()) return null;
   const body = await getJson(`/public/opportunities/${encodeURIComponent(slug)}`);
   if (body === null) return null;
   const detail = readOpportunityDetail(body);
@@ -267,5 +268,5 @@ export const fetchOpportunity = cache(async (slug: string): Promise<OpportunityD
 });
 
 export async function fetchOpportunitySitemap(): Promise<{ slug: string; updatedAt: string }[]> {
-  return readOpportunitySitemap(await getJson("/public/opportunities/sitemap", 10_000));
+  return readOpportunitySitemap(await getJson("/public/opportunity-sitemap", 10_000));
 }

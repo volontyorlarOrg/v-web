@@ -52,14 +52,18 @@ export function opportunityJsonLd({
       ...(opportunity.organization.logoUrl ? { logo: opportunity.organization.logoUrl } : {}),
     },
     isAccessibleForFree: true,
-    offers: {
-      "@type": "Offer",
-      url: applyUrl,
-      price: 0,
-      priceCurrency: "UZS",
-      availability: opportunity.open ? "https://schema.org/InStock" : "https://schema.org/SoldOut",
-      validThrough: opportunity.applicationDeadline,
-    },
+    ...(opportunity.open
+      ? {
+          offers: {
+            "@type": "Offer",
+            url: applyUrl,
+            price: 0,
+            priceCurrency: "UZS",
+            availability: "https://schema.org/InStock",
+            validThrough: opportunity.applicationDeadline,
+          },
+        }
+      : {}),
   };
 }
 

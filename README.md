@@ -73,7 +73,7 @@ The home page reads the volunteer total (`/public/stats`), the top ten
 (`/public/leaderboard`) and its opportunity cards (`/public/opportunities`)
 from the backend, each cached 60 s. The opportunity pages, the blog and public
 profiles read the backend server-side too; everything else is static. The
-sitemap lists every published opportunity from `/public/opportunities/sitemap`.
+sitemap lists every published opportunity from `/public/opportunity-sitemap`.
 
 ## Environment variables
 

@@ -17,12 +17,13 @@ import type { Locale } from "@/i18n/routing";
 import { opportunityListDestination } from "@/lib/content/cta";
 import {
   isFilteredQuery,
+  LIST_MAX,
   listSearch,
   OPEN_STEP,
   PAST_MORE_STEP,
   readListQuery,
 } from "@/lib/opportunities/list-query";
-import { fetchOpportunitiesOrNull } from "@/lib/opportunities/opportunities.server";
+import { fetchOpportunitiesOrNull, type OpportunityPage } from "@/lib/opportunities/opportunities.server";
 import { localePath, navHref } from "@/lib/routing/routes";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { cn } from "@/lib/utils";
@@ -60,7 +61,6 @@ export default async function OpportunitiesPage({ params, searchParams }: PagePr
     opportunityCards(open?.items ?? [], locale),
     opportunityCards(past?.items ?? [], locale),
   ]);
-  const unavailable = !open && !past;
   const app = opportunityListDestination(locale);
   const base = navHref("opportunities");
 
@@ -135,76 +135,73 @@ export default async function OpportunitiesPage({ params, searchParams }: PagePr
             </Form>
           </div>
 
-          {unavailable ? (
-            <div role="status" className="mt-14 rounded-[20px] border border-fog-200 bg-knockout p-8">
-              <p className="m-0 text-[17px] leading-[1.55] text-fog-700">{t("unavailable")}</p>
-              {app ? (
-                <a
-                  href={app.href}
-                  className="mt-5 inline-flex h-[52px] items-center rounded-xl bg-orange-600 px-7 text-base font-bold text-knockout transition-colors hover:bg-orange-700"
-                >
-                  {t("openInApp")}
-                </a>
-              ) : null}
-            </div>
-          ) : (
-            <>
-              <section aria-labelledby="open-title" className="mt-14">
-                <h2 id="open-title" className="m-0 text-[28px] font-extrabold tracking-[-0.03em]">
-                  {t("open")}
-                </h2>
-                {openCards.length ? (
-                  <ul role="list" className="mt-6 grid grid-cols-3 gap-6 max-[980px]:grid-cols-1">
-                    {openCards.map((card) => (
-                      <li key={card.slug} className="flex flex-col">
-                        <OpportunityCard card={card} labels={labels} />
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <EmptyNote
-                    message={query.q ? t("emptySearch", { query: query.q }) : t("emptyOpen")}
-                    clear={
-                      query.q
-                        ? {
-                            href: `${base}${listSearch(query, { q: "", open: OPEN_STEP, past: 0 })}`,
-                            label: t("clearSearch"),
-                          }
-                        : null
-                    }
-                  />
-                )}
-                {open && open.total > openCards.length ? (
-                  <MoreLink href={`${base}${listSearch(query, { open: query.open + OPEN_STEP })}`} label={t("more")} />
+          <section aria-labelledby="open-title" className="mt-14">
+            <h2 id="open-title" className="m-0 text-[28px] font-extrabold tracking-[-0.03em]">
+              {t("open")}
+            </h2>
+            {!open ? (
+              <div role="status" className="mt-6 rounded-[20px] border border-fog-200 bg-knockout p-8">
+                <p className="m-0 text-[17px] leading-[1.55] text-fog-700">{t("unavailable")}</p>
+                {app ? (
+                  <a
+                    href={app.href}
+                    className="mt-5 inline-flex h-[52px] items-center rounded-xl bg-orange-600 px-7 text-base font-bold text-knockout transition-colors hover:bg-orange-700"
+                  >
+                    {t("openInApp")}
+                  </a>
                 ) : null}
-              </section>
+              </div>
+            ) : openCards.length ? (
+              <ul role="list" className="mt-6 grid grid-cols-3 gap-6 max-[980px]:grid-cols-1">
+                {openCards.map((card) => (
+                  <li key={card.slug} className="flex flex-col">
+                    <OpportunityCard card={card} labels={labels} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <EmptyNote
+                message={query.q ? t("emptySearch", { query: query.q }) : t("emptyOpen")}
+                clear={
+                  query.q
+                    ? {
+                        href: `${base}${listSearch(query, { q: "", open: OPEN_STEP, past: 0 })}`,
+                        label: t("clearSearch"),
+                      }
+                    : null
+                }
+              />
+            )}
+            {canShowMore(open, query.open) ? (
+              <MoreLink href={`${base}${listSearch(query, { open: query.open + OPEN_STEP })}`} label={t("more")} />
+            ) : null}
+          </section>
 
-              {pastCards.length ? (
-                <section aria-labelledby="past-title" className="mt-24 border-t border-fog-200 pt-14">
-                  <h2 id="past-title" className="m-0 text-[28px] font-extrabold tracking-[-0.03em]">
-                    {t("past")}
-                  </h2>
-                  <ul role="list" className="mt-6 grid grid-cols-3 gap-6 max-[980px]:grid-cols-1">
-                    {pastCards.map((card) => (
-                      <li key={card.slug} className="flex flex-col">
-                        <OpportunityCard card={card} labels={labels} />
-                      </li>
-                    ))}
-                  </ul>
-                  {past && past.total > pastCards.length ? (
-                    <MoreLink
-                      href={`${base}${listSearch(query, { past: query.past + PAST_MORE_STEP })}`}
-                      label={t("more")}
-                    />
-                  ) : null}
-                </section>
+          {pastCards.length ? (
+            <section aria-labelledby="past-title" className="mt-24 border-t border-fog-200 pt-14">
+              <h2 id="past-title" className="m-0 text-[28px] font-extrabold tracking-[-0.03em]">
+                {t("past")}
+              </h2>
+              <ul role="list" className="mt-6 grid grid-cols-3 gap-6 max-[980px]:grid-cols-1">
+                {pastCards.map((card) => (
+                  <li key={card.slug} className="flex flex-col">
+                    <OpportunityCard card={card} labels={labels} />
+                  </li>
+                ))}
+              </ul>
+              {canShowMore(past, query.past) ? (
+                <MoreLink href={`${base}${listSearch(query, { past: query.past + PAST_MORE_STEP })}`} label={t("more")} />
               ) : null}
-            </>
-          )}
+            </section>
+          ) : null}
         </div>
       </div>
     </>
   );
+}
+
+function canShowMore(page: OpportunityPage | null, limit: number): boolean {
+  return page !== null && limit < LIST_MAX && page.items.length >= limit && page.total > page.items.length;
 }
 
 function MoreLink({ href, label }: { href: string; label: string }) {

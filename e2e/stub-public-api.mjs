@@ -168,7 +168,7 @@ createServer((request, response) => {
     response.end(JSON.stringify(listOpportunities(url)));
     return;
   }
-  if (url.pathname === "/public/opportunities/sitemap") {
+  if (url.pathname === "/public/opportunity-sitemap") {
     response.writeHead(200, { "Content-Type": "application/json" });
     response.end(
       JSON.stringify({

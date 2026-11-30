@@ -36,7 +36,8 @@ export function readListQuery(params: RawParams): ListQuery {
 }
 
 export function isFilteredQuery(params: RawParams): boolean {
-  return Object.values(params).some((value) => first(value) !== "");
+  const query = readListQuery(params);
+  return query.kind !== null || query.q !== "" || query.open !== OPEN_STEP || query.past !== PAST_STEP;
 }
 
 export function listSearch(query: ListQuery, change: Partial<ListQuery> = {}): string {

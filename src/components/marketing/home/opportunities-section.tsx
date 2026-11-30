@@ -9,6 +9,7 @@ const GHOST_TINTS = ["bg-tint-blue", "bg-tint-violet", "bg-tint-sand"] as const;
 
 export function OpportunitiesSection({ cards }: { cards: readonly OpportunityCardData[] }) {
   const t = useTranslations("home.opportunities");
+  const page = useTranslations("opportunitiesPage");
 
   return (
     <section
@@ -22,7 +23,8 @@ export function OpportunitiesSection({ cards }: { cards: readonly OpportunityCar
         </h2>
         <p className="mt-4 mb-0 text-[19px] leading-[1.5] text-fog-600">{t("lead")}</p>
 
-        <OpportunityBoard
+        {cards.length ? (
+          <OpportunityBoard
           cards={cards}
           labels={{
             filter: t("filterLabel"),
@@ -35,8 +37,11 @@ export function OpportunitiesSection({ cards }: { cards: readonly OpportunityCar
             share: t("share"),
             copied: t("copied"),
             finished: t("finished"),
-          }}
-        />
+            }}
+          />
+        ) : (
+          <p className="mt-10 mb-0 text-[17px] leading-[1.55] text-fog-600">{page("emptyOpen")}</p>
+        )}
 
         <div className="relative mt-6">
           <div

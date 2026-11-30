@@ -30,9 +30,11 @@ describe("opportunity list query", () => {
     expect(listSearch({ ...start, q: "Humo" }, { past: 9 })).toBe("?q=Humo&past=9");
   });
 
-  it("treats any non-empty parameter as a filtered view", () => {
+  it("treats only a real filter, search or longer list as a filtered view", () => {
     expect(isFilteredQuery({})).toBe(false);
     expect(isFilteredQuery({ q: "" })).toBe(false);
     expect(isFilteredQuery({ kind: "competition" })).toBe(true);
+    expect(isFilteredQuery({ utm_source: "telegram", open: "6" })).toBe(false);
+    expect(isFilteredQuery({ past: "9" })).toBe(true);
   });
 });

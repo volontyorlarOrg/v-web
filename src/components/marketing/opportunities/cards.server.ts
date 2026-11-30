@@ -8,10 +8,12 @@ import {
   type OpportunityCardLabels,
 } from "@/components/marketing/opportunities/opportunity-card";
 import type { Locale } from "@/i18n/routing";
+import { joinDestination } from "@/lib/content/cta";
 import { SAMPLE_OPPORTUNITIES } from "@/lib/content/home";
 import { formatCount } from "@/lib/format";
 import { dateRangeLabel, placeParts } from "@/lib/opportunities/format";
 import { fetchOpportunitiesOrNull, type OpportunitySummary } from "@/lib/opportunities/opportunities.server";
+import { navHref } from "@/lib/routing/routes";
 import { appHref, marketingUrl } from "@/lib/seo/origin";
 
 export function opportunityPath(slug: string): string {
@@ -23,7 +25,10 @@ export function opportunityUrl(locale: Locale, slug: string): string {
 }
 
 export function applyHref(locale: Locale, slug: string): string {
-  return appHref(opportunityPath(slug)) ?? `/${locale}${opportunityPath(slug)}`;
+  const app = appHref(opportunityPath(slug));
+  if (app) return app;
+  const join = joinDestination();
+  return join.external ? join.href : `/${locale}${join.href}`;
 }
 
 export async function opportunityCardLabels(locale: Locale): Promise<OpportunityCardLabels> {
@@ -84,16 +89,16 @@ export async function snapshotCards(locale: Locale): Promise<OpportunityCardData
     hoursLabel: item.hours === null ? null : t("hours", { count: item.hours }),
     xpLabel:
       item.xp.min === item.xp.max
-        ? t("xp", { value: item.xp.max })
-        : t("xpRange", { min: item.xp.min, max: item.xp.max }),
+        ? t("xp", { value: formatCount(item.xp.max, locale) })
+        : t("xpRange", { min: formatCount(item.xp.min, locale), max: formatCount(item.xp.max, locale) }),
     dateLabel: dateRangeLabel(item.startsAt, item.endsAt, locale),
     place: item.place,
     peopleLabel: t("applications", { count: item.applications }),
     cover: item.cover,
     tint: item.tint,
-    href: opportunityPath(item.slug),
+    href: navHref("opportunities"),
     applyHref: applyHref(locale, item.slug),
-    shareUrl: opportunityUrl(locale, item.slug),
+    shareUrl: marketingUrl(`/${locale}${navHref("opportunities")}`),
     finished: Date.parse(item.endsAt) < Date.now(),
   }));
 }
@@ -105,7 +110,6 @@ export async function homeOpportunityCards(locale: Locale): Promise<OpportunityC
     fetchOpportunitiesOrNull({ state: "open", limit: HOME_OPPORTUNITY_COUNT }),
     fetchOpportunitiesOrNull({ state: "past", limit: HOME_OPPORTUNITY_COUNT }),
   ]);
-  if (!open && !past) return snapshotCards(locale);
-  const items = [...(open?.items ?? []), ...(past?.items ?? [])];
-  return items.length ? opportunityCards(items, locale) : snapshotCards(locale);
+  if (!open) return snapshotCards(locale);
+  return opportunityCards([...open.items, ...(past?.items ?? [])], locale);
 }

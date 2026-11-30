@@ -160,6 +160,20 @@ describe("public opportunities contract", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  it("treats a page as missing when no backend is configured", async () => {
+    vi.stubEnv("VOLONTYORLAR_API_URL", "");
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(fetchOpportunity("library-day")).resolves.toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("reads a missing list route as an empty list, not an outage", async () => {
+    vi.stubEnv("VOLONTYORLAR_API_URL", "https://api.example");
+    vi.stubGlobal("fetch", respond({ message: "Not found" }, 404));
+    await expect(fetchOpportunities({ state: "open", limit: 6 })).resolves.toEqual({ items: [], total: 0 });
+  });
+
   it("fails loudly when the backend is down, so the page is not cached as missing", async () => {
     vi.stubEnv("VOLONTYORLAR_API_URL", "https://api.example");
     vi.stubGlobal("fetch", respond({}, 503));

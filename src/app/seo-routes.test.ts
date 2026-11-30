@@ -62,7 +62,7 @@ describe("sitemap.xml", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (input: string | URL) =>
-        String(input).includes("/public/opportunities/sitemap")
+        String(input).includes("/public/opportunity-sitemap")
           ? new Response(
               JSON.stringify({
                 items: [

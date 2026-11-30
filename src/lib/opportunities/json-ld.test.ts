@@ -59,12 +59,13 @@ describe("opportunity structured data", () => {
     });
   });
 
-  it("puts a remote event online and a finished one out of stock", () => {
-    expect(build({ format: "remote", open: false })).toMatchObject({
+  it("puts a remote event online and offers nothing once applications close", () => {
+    const data = build({ format: "remote", open: false });
+    expect(data).toMatchObject({
       eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
       location: { "@type": "VirtualLocation" },
-      offers: { availability: "https://schema.org/SoldOut" },
     });
+    expect(data).not.toHaveProperty("offers");
   });
 
   it("numbers the breadcrumb trail", () => {
