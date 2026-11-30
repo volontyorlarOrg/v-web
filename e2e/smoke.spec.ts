@@ -277,7 +277,7 @@ test.describe("production information architecture", () => {
   });
 
   test("nothing overflows horizontally", async ({ page }) => {
-    for (const path of ["/uz", "/en/about"]) {
+    for (const path of ["/uz", "/en/about", "/uz/opportunities", "/uz/opportunities/spring-tree-planting"]) {
       await page.goto(path);
       const overflow = await page.evaluate(
         () =>
@@ -531,5 +531,81 @@ test.describe("the home page", () => {
   }) => {
     await page.goto("/en");
     await expect(page.getByRole("banner").getByRole("link", { name: "Log in" })).toHaveCount(0);
+  });
+});
+
+test.describe("opportunities", () => {
+  test("lists open opportunities above finished ones", async ({ page }) => {
+    await page.goto("/en/opportunities");
+    await expect(page.getByRole("heading", { level: 1, name: "Opportunities" })).toBeVisible();
+    const open = page.locator("section[aria-labelledby=open-title] > ul > li");
+    const past = page.locator("section[aria-labelledby=past-title] > ul > li");
+    await expect(open).toHaveCount(4);
+    await expect(past).toHaveCount(2);
+    await expect(past.first().getByText("Finished", { exact: true })).toBeVisible();
+  });
+
+  test("filters by type and searches with links that work without scripts", async ({ page }) => {
+    await page.goto("/en/opportunities");
+    await page.getByRole("link", { name: "Participation" }).click();
+    await expect(page).toHaveURL(/\/en\/opportunities\?kind=competition$/);
+    await expect(page.getByRole("link", { name: "Participation" })).toHaveAttribute("aria-current", "page");
+    await expect(page.locator("section[aria-labelledby=open-title] > ul > li")).toHaveCount(2);
+
+    await page.getByRole("searchbox").fill("harbour");
+    await page.getByRole("button", { name: "Search" }).click();
+    await expect(page).toHaveURL(/kind=competition&q=harbour/);
+    await expect(page.locator("section[aria-labelledby=open-title] > ul > li")).toHaveCount(1);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  });
+
+  test("opens an opportunity from its card", async ({ page }) => {
+    await page.goto("/en/opportunities");
+    await page.getByRole("link", { name: "Spring tree planting" }).click();
+    await expect(page).toHaveURL(/\/en\/opportunities\/spring-tree-planting$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Spring tree planting" })).toBeVisible();
+  });
+
+  test("shows the opportunity with its facts and structured data", async ({ page }) => {
+    await page.goto("/en/opportunities/spring-tree-planting");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+    await expect(page.getByRole("heading", { name: "What you need" })).toBeVisible();
+    await expect(page.getByText("Why do you want to help the park?")).toBeVisible();
+    await expect(page.getByText("09:00–13:00 each day")).toBeVisible();
+    await expect(page.getByRole("link", { name: "View on map" })).toHaveAttribute("href", /google\.com\/maps/);
+    const types = await page
+      .locator('script[type="application/ld+json"]')
+      .evaluateAll((nodes) => nodes.map((node) => JSON.parse(node.textContent ?? "{}")["@type"]));
+    expect(types).toEqual(expect.arrayContaining(["Event", "BreadcrumbList"]));
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/uz\/opportunities\/spring-tree-planting$/);
+  });
+
+  test("keeps the apply button within reach on a phone", async ({ page }) => {
+    test.skip(!(await isMobile(page)), "the sticky bar is for small screens");
+    await page.goto("/en/opportunities/spring-tree-planting");
+    const apply = page.getByRole("link", { name: "Apply" }).last();
+    await expect(apply).toBeInViewport();
+  });
+
+  test("marks a finished opportunity and offers no application", async ({ page }) => {
+    await page.goto("/en/opportunities/autumn-clean-up");
+    await expect(page.getByText("Applications closed")).toBeVisible();
+    await expect(page.getByRole("complementary", { name: "At a glance" }).getByRole("link", { name: "Apply" })).toHaveCount(0);
+    await expect(page.getByRole("complementary", { name: "At a glance" }).getByText("Finished")).toBeVisible();
+    await expect(page.locator("main > div > .sticky")).toHaveCount(0);
+  });
+
+  test("answers 404 for an unknown opportunity", async ({ page }) => {
+    const response = await page.goto("/en/opportunities/no-such-event");
+    expect(response?.status()).toBe(404);
+  });
+
+  test("links each home card to its own page", async ({ page }) => {
+    await page.goto("/en");
+    const first = page.locator("#imkoniyatlar ul[role=list] > li").first();
+    await expect(first.getByRole("link", { name: "Spring tree planting" })).toHaveAttribute(
+      "href",
+      "/en/opportunities/spring-tree-planting",
+    );
   });
 });
