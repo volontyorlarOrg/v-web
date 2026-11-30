@@ -1,86 +1,15 @@
 import { useTranslations } from "next-intl";
 
-import { ActionLink } from "@/components/marketing/action-link";
-import { OpportunityBoard, type BoardCard } from "@/components/marketing/home/opportunity-board";
-import type { Locale } from "@/i18n/routing";
-import { opportunityListDestination, type Destination } from "@/lib/content/cta";
-import { SAMPLE_OPPORTUNITIES, type SampleOpportunity } from "@/lib/content/home";
-import { localePath, navHref } from "@/lib/routing/routes";
-import { appHref, marketingUrl } from "@/lib/seo/origin";
-
-export function opportunitiesDestination(locale: Locale): Destination {
-  return (
-    opportunityListDestination(locale) ?? {
-      href: navHref("opportunities"),
-      external: false,
-      newTab: false,
-    }
-  );
-}
+import { OpportunityBoard } from "@/components/marketing/home/opportunity-board";
+import type { OpportunityCardData } from "@/components/marketing/opportunities/opportunity-card";
+import { Link } from "@/i18n/navigation";
+import { navHref } from "@/lib/routing/routes";
 
 const GHOST_TINTS = ["bg-tint-blue", "bg-tint-violet", "bg-tint-sand"] as const;
 
-function dateLabel(item: SampleOpportunity, locale: Locale) {
-  const day = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", timeZone: "Asia/Tashkent" });
-  const time = new Intl.DateTimeFormat(locale, {
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-    timeZone: "Asia/Tashkent",
-  });
-  const start = new Date(item.startsAt);
-  const end = new Date(item.endsAt);
-  const sameDay = day.format(start) === day.format(end);
-  return sameDay ? `${day.format(start)}, ${time.format(start)}` : day.formatRange(start, end);
-}
-
-export function OpportunityList({ locale, limit = 3 }: { locale: Locale; limit?: number }) {
+export function OpportunitiesSection({ cards }: { cards: readonly OpportunityCardData[] }) {
   const t = useTranslations("home.opportunities");
-  const list = opportunitiesDestination(locale);
-  const listHref = list.external ? list.href : localePath(locale, "opportunities");
-
-  const cards: BoardCard[] = SAMPLE_OPPORTUNITIES.map((item) => ({
-    slug: item.slug,
-    title: item.title,
-    organizer: item.organizer,
-    kind: item.kind,
-    kindLabel: t(`filters.${item.kind}`),
-    hoursLabel: item.hours === null ? null : t("hours", { count: item.hours }),
-    xpLabel:
-      item.xp.min === item.xp.max
-        ? t("xp", { value: item.xp.max })
-        : t("xpRange", { min: item.xp.min, max: item.xp.max }),
-    dateLabel: dateLabel(item, locale),
-    place: item.place,
-    applicationsLabel: t("applications", { count: item.applications }),
-    cover: item.cover,
-    tint: item.tint,
-    applyHref: listHref,
-    shareUrl: appHref(`/opportunities/${item.slug}`) ?? marketingUrl(`/${locale}`),
-  }));
-
-  return (
-    <OpportunityBoard
-      limit={limit}
-      cards={cards}
-      labels={{
-        filter: t("filterLabel"),
-        filters: {
-          all: t("filters.all"),
-          volunteering: t("filters.volunteering"),
-          competition: t("filters.competition"),
-        },
-        apply: t("apply"),
-        share: t("share"),
-        copied: t("copied"),
-      }}
-    />
-  );
-}
-
-export function OpportunitiesSection({ locale }: { locale: Locale }) {
-  const t = useTranslations("home.opportunities");
-  const list = opportunitiesDestination(locale);
+  const page = useTranslations("opportunitiesPage");
 
   return (
     <section
@@ -94,7 +23,25 @@ export function OpportunitiesSection({ locale }: { locale: Locale }) {
         </h2>
         <p className="mt-4 mb-0 text-[19px] leading-[1.5] text-fog-600">{t("lead")}</p>
 
-        <OpportunityList locale={locale} />
+        {cards.length ? (
+          <OpportunityBoard
+          cards={cards}
+          labels={{
+            filter: t("filterLabel"),
+            filters: {
+              all: t("filters.all"),
+              volunteering: t("filters.volunteering"),
+              competition: t("filters.competition"),
+            },
+            apply: t("apply"),
+            share: t("share"),
+            copied: t("copied"),
+            finished: t("finished"),
+            }}
+          />
+        ) : (
+          <p className="mt-10 mb-0 text-[17px] leading-[1.55] text-fog-600">{page("emptyOpen")}</p>
+        )}
 
         <div className="relative mt-6">
           <div
@@ -104,7 +51,7 @@ export function OpportunitiesSection({ locale }: { locale: Locale }) {
             {GHOST_TINTS.map((tint, index) => (
               <div
                 key={tint}
-                className={`op-card overflow-hidden rounded-[20px] border border-fog-200 bg-knockout ${index > 0 ? "max-[980px]:hidden" : ""}`}
+                className={`overflow-hidden rounded-[20px] border border-fog-200 bg-knockout ${index > 0 ? "max-[980px]:hidden" : ""}`}
               >
                 <div className={`aspect-video ${tint}`} />
                 <div className="px-6 py-[22px]">
@@ -115,12 +62,12 @@ export function OpportunitiesSection({ locale }: { locale: Locale }) {
             ))}
           </div>
           <div className="absolute inset-x-0 bottom-0 flex justify-center">
-            <ActionLink
-              destination={list}
+            <Link
+              href={navHref("opportunities")}
               className="inline-flex h-[52px] items-center rounded-xl border-[1.5px] border-navy-900 bg-fog-50 px-7 text-base font-bold text-navy-900 transition-colors hover:bg-navy-900 hover:text-knockout"
             >
               {t("all")}
-            </ActionLink>
+            </Link>
           </div>
         </div>
       </div>

@@ -42,7 +42,7 @@ export const publicRoutes: readonly PublicRoute[] = [
     inMainNav: true,
     inLegalNav: false,
     priority: 0.9,
-    changeFrequency: "weekly",
+    changeFrequency: "daily",
   },
   {
     key: "organisations",

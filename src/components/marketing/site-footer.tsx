@@ -114,7 +114,7 @@ export function SiteFooter() {
               href={telegram}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-5 inline-flex h-[46px] items-center gap-2 rounded-full bg-blue-600 px-5 text-[15px] font-bold text-knockout transition-colors hover:bg-blue-700"
+              className="mt-5 inline-flex h-[46px] items-center gap-2 rounded-full bg-blue-600 px-5 text-[15px] font-bold whitespace-nowrap text-knockout transition-colors hover:bg-blue-700"
             >
               {t("updates.telegram")}
               <ArrowUpRight aria-hidden="true" className="size-3.5" strokeWidth={2.4} />

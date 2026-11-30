@@ -98,7 +98,93 @@ const leaderboard = {
   ],
 };
 
+
+function opportunity(slug, title, kind, open, extra = {}) {
+  return {
+    slug,
+    title,
+    kind,
+    organization: { name: "Green City", logoUrl: null, verified: true },
+    region: "tashkent-city",
+    city: "Tashkent",
+    locationName: "Yunusobod park",
+    format: "onsite",
+    startsAt: open ? "2027-03-15T04:00:00.000Z" : "2026-09-15T04:00:00.000Z",
+    endsAt: open ? "2027-03-15T08:00:00.000Z" : "2026-09-15T08:00:00.000Z",
+    applicationDeadline: open ? "2027-03-10T18:59:00.000Z" : "2026-09-10T18:59:00.000Z",
+    imageUrl: null,
+    hours: kind === "volunteering" ? 4 : null,
+    xp: kind === "volunteering" ? { min: 40, max: 40 } : { min: 10, max: 50 },
+    xpPerHour: kind === "volunteering" ? 10 : null,
+    applicantCount: 12,
+    open,
+    ...extra,
+  };
+}
+
+const openOpportunities = [
+  opportunity("spring-tree-planting", "Spring tree planting", "volunteering", true),
+  opportunity("harbour-quiz-night", "Harbour quiz night", "competition", true),
+  opportunity("library-reading-day", "Library reading day", "volunteering", true),
+  opportunity("robotics-cup", "Robotics cup", "competition", true),
+];
+const pastOpportunities = [
+  opportunity("autumn-clean-up", "Autumn clean-up", "volunteering", false),
+  opportunity("charity-concert", "Charity concert", "volunteering", false),
+];
+
+function opportunityDetail(item) {
+  return {
+    ...item,
+    description: "Volunteers plant saplings along the park paths.\n\nGloves and water are provided.",
+    requirements: ["Arrive on time", "Wear comfortable shoes"],
+    essayPrompt: item.open ? "Why do you want to help the park?" : null,
+    schedule: [
+      { date: "2027-03-15", startTime: "09:00", endTime: "13:00" },
+      { date: "2027-03-16", startTime: "09:00", endTime: "13:00" },
+    ],
+    allDaysRequired: true,
+    publishedAt: "2027-02-01T10:00:00.000Z",
+    updatedAt: "2027-02-02T10:00:00.000Z",
+  };
+}
+
+function listOpportunities(url) {
+  const state = url.searchParams.get("state") === "past" ? "past" : "open";
+  const kind = url.searchParams.get("kind");
+  const q = url.searchParams.get("q")?.toLowerCase() ?? "";
+  const pageSize = Number(url.searchParams.get("pageSize") ?? "6");
+  const page = Number(url.searchParams.get("page") ?? "1");
+  const items = (state === "open" ? openOpportunities : pastOpportunities).filter(
+    (item) => (!kind || item.kind === kind) && (!q || item.title.toLowerCase().includes(q)),
+  );
+  return { items: items.slice((page - 1) * pageSize, page * pageSize), page, pageSize, total: items.length };
+}
+
 createServer((request, response) => {
+  const url = new URL(request.url ?? "/", `http://${host}`);
+  if (url.pathname === "/public/opportunities") {
+    response.writeHead(200, { "Content-Type": "application/json" });
+    response.end(JSON.stringify(listOpportunities(url)));
+    return;
+  }
+  if (url.pathname === "/public/opportunity-sitemap") {
+    response.writeHead(200, { "Content-Type": "application/json" });
+    response.end(
+      JSON.stringify({
+        items: [...openOpportunities, ...pastOpportunities].map((item) => ({ slug: item.slug, updatedAt: "2027-02-02T10:00:00.000Z" })),
+      }),
+    );
+    return;
+  }
+  const found = [...openOpportunities, ...pastOpportunities].find(
+    (item) => url.pathname === `/public/opportunities/${item.slug}`,
+  );
+  if (found) {
+    response.writeHead(200, { "Content-Type": "application/json" });
+    response.end(JSON.stringify(opportunityDetail(found)));
+    return;
+  }
   if (request.url === "/public/leaderboard") {
     response.writeHead(200, { "Content-Type": "application/json" });
     response.end(JSON.stringify(leaderboard));

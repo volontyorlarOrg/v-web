@@ -102,7 +102,9 @@
       "apply": "Ariza topshirish",
       "share": "Ulashish",
       "copied": "Havola nusxalandi",
-      "all": "Barcha imkoniyatlarni koʻrish"
+      "all": "Barcha imkoniyatlarni koʻrish",
+      "finished": "Yakunlangan",
+      "xpPerHour": "{value} XP/soat"
     },
     "portfolio": {
       "title": "Volontyorlik portfoliongiz",
@@ -613,33 +615,21 @@
     "pending": "Elektron pochtamiz va pochta manzilimiz shu yerda eʼlon qilinadi. Ungacha volontyor ilovasidagi Sozlamalar → Maxfiylik orqali yozing."
   },
   "opportunitiesPage": {
-    "metaTitle": "Imkoniyatlar — Volontyorlar",
-    "metaDescription": "Oʻzbekistondagi volontyorlik tadbirlari: soat va XP qanday toʻplanadi, darajalar va soʻnggi imkoniyatlar.",
-    "title": "Tadbirda yordam bering, soat va XP toʻplang",
-    "lead": "Konsertlar, forumlar, xayriya va tanlovlar: har bir imkoniyatda tashkilotchi, sana, joy va XP oldindan koʻrinadi.",
-    "latest": {
-      "title": "Soʻnggi imkoniyatlar",
-      "lead": "Platformadagi yaqinda boʻlib oʻtgan tadbirlardan namunalar. Yangilari ilovada chiqadi."
-    },
-    "cta": "Barcha imkoniyatlarni koʻrish",
-    "xp": {
-      "title": "Soat va XP qanday yoziladi",
-      "lead": "Tadbirdan keyin tashkilotchi ishtirokingizni tasdiqlaydi, shundan soʻng soat va XP profilingizga yoziladi.",
-      "items": {
-        "volunteering": {
-          "title": "Volontyorlik",
-          "body": "Har bir tasdiqlangan soat odatda 10 XP beradi. Tadbir soatlari tashkilotchi tomonidan tasdiqlanadi."
-        },
-        "competition": {
-          "title": "Ishtirok va tanlovlar",
-          "body": "Gʻolib 50, faol ishtirokchi 30, ishtirokchi 10 XP oladi. Sababsiz kelmaslik 10 XP ga tushadi."
-        },
-        "levels": {
-          "title": "Darajalar",
-          "body": "Daraja tasdiqlangan soatlarga bogʻliq:"
-        }
-      }
-    }
+    "metaTitle": "Volontyorlik imkoniyatlari — Volontyorlar",
+    "metaDescription": "Oʻzbekistondagi ochiq volontyorlik imkoniyatlari va tanlovlar: tashkilotchi, sana, joy, soat va XP. Ariza topshiring va tajriba toʻplang.",
+    "title": "Imkoniyatlar",
+    "lead": "Tadbirda yordam bering, soat va XP toʻplang.",
+    "searchLabel": "Qidirish",
+    "searchPlaceholder": "Tadbir yoki tashkilot",
+    "searchSubmit": "Qidirish",
+    "open": "Ochiq arizalar",
+    "past": "Yakunlangan",
+    "more": "Yana koʻrsatish",
+    "emptyOpen": "Hozircha ochiq ariza yoʻq. Yangi imkoniyatlar shu yerda chiqadi.",
+    "emptySearch": "“{query}” boʻyicha hech narsa topilmadi.",
+    "clearSearch": "Qidiruvni tozalash",
+    "unavailable": "Imkoniyatlarni hozir yuklab boʻlmadi. Birozdan soʻng qayta urinib koʻring.",
+    "openInApp": "Ilovada koʻrish"
   },
   "organisationsPage": {
     "metaTitle": "Tashkilotlar uchun — Volontyorlar",
@@ -647,5 +637,39 @@
     "title": "Tadbiringizga volontyorlar topamiz",
     "lead": "Bizga ariza qoldiring, imkoniyatingizni platformaga joylaymiz va faol yoshlarga yetkazamiz.",
     "partnersTitle": "Biz bilan ishlaydiganlar"
+  },
+  "opportunity": {
+    "crumbLabel": "Sahifa yoʻli",
+    "organizer": "Tashkilotchi",
+    "about": "Tadbir haqida",
+    "requirements": "Nima kerak",
+    "question": "Ariza savoli",
+    "questionNote": "Ariza topshirayotganda bu savolga oʻz soʻzlaringiz bilan javob berasiz. Oldindan oʻylab qoʻying.",
+    "factsLabel": "Qisqacha",
+    "date": "Sana",
+    "dailyTime": "Kunlik vaqt",
+    "eachDay": "Har kuni {time}",
+    "timesVary": "Vaqt kunlarga qarab farq qiladi",
+    "allDays": "{count, plural, =1 {Shu kuni qatnashish kerak} other {Barcha # kunda qatnashish majburiy}}",
+    "someDays": "Kunlarning bir qismida kelishingiz mumkin",
+    "place": "Manzil",
+    "map": "Xaritada koʻrish",
+    "format": "Shakl",
+    "formats": {
+      "onsite": "Joyida",
+      "remote": "Masofadan",
+      "hybrid": "Aralash"
+    },
+    "deadline": "Arizalar yopiladi",
+    "closedOn": "Arizalar yopilgan",
+    "apply": "Ariza topshirish",
+    "finished": "Yakunlangan",
+    "save": "Saqlash",
+    "share": "Ulashish",
+    "copied": "Havola nusxalandi",
+    "reviewNote": "Tashkilotchi har bir arizani koʻrib chiqadi.",
+    "similar": "Boshqa imkoniyatlar",
+    "seeAll": "Barchasini koʻrish",
+    "metaTitle": "{title} — Volontyorlar"
   }
 }

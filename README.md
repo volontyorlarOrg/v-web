@@ -53,6 +53,9 @@ environment you export yourself.
 
 ```
 /{uz|ru|en}                 home (landing)
+/{uz|ru|en}/opportunities    open and finished opportunities, type filter, search
+/{uz|ru|en}/opportunities/{slug}  one opportunity (indexed in Uzbek only)
+/{uz|ru|en}/organisations
 /{uz|ru|en}/about
 /{uz|ru|en}/volunteering
 /{uz|ru|en}/partners
@@ -66,9 +69,11 @@ environment you export yourself.
 Plus `/robots.txt`, `/sitemap.xml`, `/manifest.webmanifest`, and the API
 routes under `/api/blog/*` and `/api/home/stats`.
 
-The home page reads one live figure, the volunteer total, from the backend's
-`/public/stats` (cached 60 s). The blog and public profiles read the backend
-server-side; everything else is static.
+The home page reads the volunteer total (`/public/stats`), the top ten
+(`/public/leaderboard`) and its opportunity cards (`/public/opportunities`)
+from the backend, each cached 60 s. The opportunity pages, the blog and public
+profiles read the backend server-side too; everything else is static. The
+sitemap lists every published opportunity from `/public/opportunity-sitemap`.
 
 ## Environment variables
 
@@ -79,7 +84,7 @@ degrades instead of guessing:
 | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | Pages send `noindex`, `robots.txt` disallows crawling, the sitemap is empty |
 | `NEXT_PUBLIC_APP_ORIGIN` | Sign-in, sign-up and app links fall back to the contact page or disappear |
-| `VOLONTYORLAR_API_URL` | No blog, no public profiles, and the home page shows its last known volunteer total |
+| `VOLONTYORLAR_API_URL` | No blog, no public profiles, no opportunity pages; the home page shows its last known volunteer total and opportunity snapshot |
 | `BLOG_ADMIN_ORIGIN`, `BLOG_REVALIDATION_SECRET` | Blog previews and on-demand revalidation are off |
 | `NEXT_PUBLIC_TELEGRAM_URL`, `NEXT_PUBLIC_INSTAGRAM_URL` | The official channel addresses from `src/lib/constants/channels.ts` are used |
 | `GOOGLE_SITE_VERIFICATION`, `YANDEX_VERIFICATION`, `BING_SITE_VERIFICATION` | No ownership tokens are published |

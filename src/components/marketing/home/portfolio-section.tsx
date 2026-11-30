@@ -31,7 +31,7 @@ export function PortfolioSection({ locale }: { locale: Locale }) {
       className="navy-ground-up focus-sky relative overflow-hidden px-5 py-20 text-knockout min-[981px]:px-[132px] min-[981px]:py-[120px]"
     >
       <div aria-hidden="true" className="dot-grid-soft absolute inset-0 opacity-45" />
-      <div className="relative mx-auto grid max-w-[1176px] grid-cols-1 items-center gap-24 min-[981px]:grid-cols-[1fr_480px]">
+      <div className="relative mx-auto grid max-w-[1176px] grid-cols-1 items-center gap-10 min-[981px]:grid-cols-[1fr_480px] min-[981px]:gap-24 [&>*]:min-w-0">
         <div className="relative">
           <h2 id="portfolio-title" className="m-0 text-[40px] leading-[1.02] font-extrabold tracking-[-0.04em] min-[981px]:text-[56px]">
             {t("title")}

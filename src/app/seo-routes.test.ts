@@ -56,6 +56,45 @@ describe("sitemap.xml", () => {
     }
   });
 
+  it("adds one Uzbek entry per published opportunity, with its alternates", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://example.org");
+    vi.stubEnv("VOLONTYORLAR_API_URL", "https://api.example");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: string | URL) =>
+        String(input).includes("/public/opportunity-sitemap")
+          ? new Response(
+              JSON.stringify({
+                items: [
+                  { slug: "library-day", updatedAt: "2026-11-25T10:00:00.000Z" },
+                  { slug: "../admin", updatedAt: "2026-11-25T10:00:00.000Z" },
+                ],
+              }),
+            )
+          : new Response(JSON.stringify({ items: [], total: 0, page: 1, pageSize: 24 })),
+      ),
+    );
+    const entries = await sitemap();
+    const opportunities = entries.filter((entry) => entry.url.includes("/opportunities/"));
+    expect(opportunities).toEqual([
+      {
+        url: "https://example.org/uz/opportunities/library-day",
+        lastModified: new Date("2026-11-25T10:00:00.000Z"),
+        changeFrequency: "daily",
+        priority: 0.8,
+        alternates: {
+          languages: {
+            uz: "https://example.org/uz/opportunities/library-day",
+            ru: "https://example.org/ru/opportunities/library-day",
+            en: "https://example.org/en/opportunities/library-day",
+            "x-default": "https://example.org/uz/opportunities/library-day",
+          },
+        },
+      },
+    ]);
+    vi.unstubAllGlobals();
+  });
+
   it("never exposes an exploration route", async () => {
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://example.org");
     for (const entry of await sitemap()) {
