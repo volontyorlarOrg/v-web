@@ -96,7 +96,9 @@ describe("public opportunities contract", () => {
       capacity: null,
       spotsRemaining: null,
     });
-    expect(readOpportunitySummary({ ...summary, spotsRemaining: -1 })?.spotsRemaining).toBe(0);
+    expect(readOpportunitySummary({ ...summary, spotsRemaining: -1 })?.spotsRemaining).toBeNull();
+    expect(readOpportunitySummary({ ...summary, spotsRemaining: 99 })?.spotsRemaining).toBe(20);
+    expect(readOpportunitySummary({ ...summary, acceptanceMode: undefined })?.acceptanceMode).toBe("manual");
     expect(readOpportunitySummary({ ...summary, acceptanceMode: "lottery" })?.acceptanceMode).toBeNull();
   });
 

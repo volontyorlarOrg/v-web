@@ -674,7 +674,7 @@
     "metaTitle": "{title} — Volontyorlar",
     "capacity": "Volunteers needed",
     "capacityCompetition": "Participants needed",
-    "spotsOf": "{spots} of {capacity} spots left",
+    "spotsOf": "{spotsLabel} of {capacityLabel} {capacity, plural, one {spot} other {spots}} left",
     "instantNote": "Instant: you're in as soon as you apply"
   }
 }

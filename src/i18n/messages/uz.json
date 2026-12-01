@@ -674,7 +674,7 @@
     "metaTitle": "{title} — Volontyorlar",
     "capacity": "Kerakli volontyorlar",
     "capacityCompetition": "Kerakli ishtirokchilar",
-    "spotsOf": "{capacity} ta joydan {spots} tasi qoldi",
+    "spotsOf": "{capacityLabel} ta joydan {spotsLabel} tasi qoldi",
     "instantNote": "Darhol: ariza berishingiz bilan qabul qilinasiz"
   }
 }

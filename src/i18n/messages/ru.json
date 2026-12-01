@@ -674,7 +674,7 @@
     "metaTitle": "{title} — Volontyorlar",
     "capacity": "Нужно волонтёров",
     "capacityCompetition": "Нужно участников",
-    "spotsOf": "Осталось {spots} из {capacity} мест",
+    "spotsOf": "{spots, plural, one {Осталось {spotsLabel} место} few {Осталось {spotsLabel} места} other {Осталось {spotsLabel} мест}} из {capacityLabel}",
     "instantNote": "Сразу: вы приняты, как только подали заявку"
   }
 }

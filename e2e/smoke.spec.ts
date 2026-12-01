@@ -596,6 +596,7 @@ test.describe("opportunities", () => {
     await expect(page.getByRole("complementary", { name: "At a glance" }).getByRole("link", { name: "Apply" })).toHaveCount(0);
     await expect(page.getByRole("complementary", { name: "At a glance" }).getByText("Finished")).toBeVisible();
     await expect(page.locator("main > div > .sticky")).toHaveCount(0);
+    await expect(page.getByText(/spots? left/)).toHaveCount(0);
   });
 
   test("answers 404 for an unknown opportunity", async ({ page }) => {

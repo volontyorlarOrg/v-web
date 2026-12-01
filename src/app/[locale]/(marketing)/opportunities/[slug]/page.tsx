@@ -310,14 +310,16 @@ export default async function OpportunityPage({ params }: PageProps<"/[locale]/o
                       ) : null}
                     </Fact>
                   ) : null}
-                  {opportunity.capacity !== null ? (
+                  {opportunity.open && opportunity.capacity !== null && opportunity.spotsRemaining !== null ? (
                     <Fact
                       icon={<Users strokeWidth={2} />}
                       label={opportunity.kind === "volunteering" ? t("capacity") : t("capacityCompetition")}
                     >
                       {t("spotsOf", {
-                        capacity: formatCount(opportunity.capacity, locale),
-                        spots: formatCount(opportunity.spotsRemaining ?? 0, locale),
+                        capacity: opportunity.capacity,
+                        capacityLabel: formatCount(opportunity.capacity, locale),
+                        spots: opportunity.spotsRemaining,
+                        spotsLabel: formatCount(opportunity.spotsRemaining, locale),
                       })}
                     </Fact>
                   ) : null}

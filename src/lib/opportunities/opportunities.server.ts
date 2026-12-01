@@ -90,6 +90,11 @@ function count(value: unknown): number | null {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : null;
 }
 
+function spotsLeft(capacity: number | null, spots: number | null): number | null {
+  if (capacity === null || spots === null) return null;
+  return Math.min(spots, capacity);
+}
+
 export function isOpportunitySlug(value: string): boolean {
   return value.length <= SLUG_MAX_LENGTH && OPPORTUNITY_SLUG.test(value);
 }
@@ -139,9 +144,13 @@ export function readOpportunitySummary(value: unknown): OpportunitySummary | nul
     applicantCount: count(value.applicantCount) ?? 0,
     open: value.open === true,
     capacity: count(value.capacity),
-    spotsRemaining: count(value.capacity) === null ? null : (count(value.spotsRemaining) ?? 0),
+    spotsRemaining: spotsLeft(count(value.capacity), count(value.spotsRemaining)),
     acceptanceMode:
-      value.acceptanceMode === "manual" || value.acceptanceMode === "automatic" ? value.acceptanceMode : null,
+      value.acceptanceMode === undefined
+        ? "manual"
+        : value.acceptanceMode === "manual" || value.acceptanceMode === "automatic"
+          ? value.acceptanceMode
+          : null,
   };
 }
 
