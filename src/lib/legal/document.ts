@@ -1,4 +1,4 @@
-export const LEGAL_VERSION = "2026-11-18";
+export const LEGAL_VERSION = "2026-12-01";
 
 export const LEGAL_OPERATORS = [
   "Arslon Rajabov",
@@ -6,9 +6,9 @@ export const LEGAL_OPERATORS = [
 ] as const;
 
 export const LEGAL_DOCUMENT_HASHES = {
-  uz: "7e4b405921693cf6a4763056cdcb939912da4b1f3da28ef070ca6c8657ba5155",
-  ru: "a2a410274f8520ee6e0c776d831e630aa0c4069171abea09da9f42d53b966fc8",
-  en: "d6f5b10ae69816453784ec3d247ea813b782c210fd0366e5f20cf303c5512be5",
+  uz: "e4ebe7b99b0b6904169111f924a7bfafa321f91a9be835015c60a24d04578eeb",
+  ru: "c72e02eb912efd848147013f661c6ed4c5fed56e7c5cf46f5efe3828e69d95e5",
+  en: "0a8a6da7c315036510a2e9d545ddbf0e49bc11bac7b6b5e966516b8b1ca622e0",
 } as const;
 
 export function legalContact() {
